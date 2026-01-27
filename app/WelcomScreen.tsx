@@ -3,6 +3,7 @@ import React from "react";
 import { CommonStyles } from "@/components/CommonStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { height, width } from "@/components/configFile";
+import { router } from "expo-router";
 
 type Props = {};
 
@@ -25,7 +26,7 @@ const WelcomScreen = (props: Props) => {
         >
           Welcome to VLand
         </Text>
-        <Pressable style={styles.viewMain}>
+        <Pressable style={styles.viewMain} onPress={()=>router.replace("/CreateAccount")}>
           <Text style={styles.text}>Create a New Account</Text>
           <Image
             source={require("../assets/images/userIcon.png")}
