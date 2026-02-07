@@ -1,78 +1,194 @@
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import React from "react";
-import { CommonStyles } from "@/components/CommonStyles";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { height, width } from "@/components/configFile";
-import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { useEffect, useState } from "react";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-type Props = {};
+const events = [
+  {
+    id: "1",
+    title: "ADICTO: Berlin Festival",
+    date: "24.02.2022 – 26.02.2022",
+    price: "€30 – €100",
+    location: "Berlin, Germany",
+    tags: ["Workshop", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "2",
+    title: "Bachata: Open level",
+    date: "27.02.2022 @8pm",
+    price: "€12",
+    location: "Berlin, Germany",
+    tags: ["Course", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "3",
+    title: "ADICTO: Berlin Festival",
+    date: "24.02.2022 – 26.02.2022",
+    price: "€30 – €100",
+    location: "Berlin, Germany",
+    tags: ["Workshop", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "4",
+    title: "Bachata: Open level",
+    date: "27.02.2022 @8pm",
+    price: "€12",
+    location: "Berlin, Germany",
+    tags: ["Course", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "5",
+    title: "ADICTO: Berlin Festival",
+    date: "24.02.2022 – 26.02.2022",
+    price: "€30 – €100",
+    location: "Berlin, Germany",
+    tags: ["Workshop", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "6",
+    title: "Bachata: Open level",
+    date: "27.02.2022 @8pm",
+    price: "€12",
+    location: "Berlin, Germany",
+    tags: ["Course", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "7",
+    title: "ADICTO: Berlin Festival",
+    date: "24.02.2022 – 26.02.2022",
+    price: "€30 – €100",
+    location: "Berlin, Germany",
+    tags: ["Workshop", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "8",
+    title: "Bachata: Open level",
+    date: "27.02.2022 @8pm",
+    price: "€12",
+    location: "Berlin, Germany",
+    tags: ["Course", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "9",
+    title: "ADICTO: Berlin Festival",
+    date: "24.02.2022 – 26.02.2022",
+    price: "€30 – €100",
+    location: "Berlin, Germany",
+    tags: ["Workshop", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+  {
+    id: "10",
+    title: "Bachata: Open level",
+    date: "27.02.2022 @8pm",
+    price: "€12",
+    location: "Berlin, Germany",
+    tags: ["Course", "Bachata"],
+    image: "https://via.placeholder.com/80",
+  },
+];
 
-const WelcomScreen = (props: Props) => {
+const WelcomScreen = () => {
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  useEffect(() => {
+    loadFavorites();
+  }, []);
+
+  const loadFavorites = async () => {
+    const saved = await AsyncStorage.getItem("favorites");
+    if (saved) setFavorites(JSON.parse(saved));
+  };
+
+  const toggleFavorite = async (id: string) => {
+    let updated = [...favorites];
+
+    if (favorites.includes(id)) {
+      updated = updated.filter((item) => item !== id);
+    } else {
+      updated.push(id);
+    }
+
+    setFavorites(updated);
+    await AsyncStorage.setItem("favorites", JSON.stringify(updated));
+  };
+
+  const renderItem = ({ item }: any) => {
+    const isFav = favorites.includes(item.id);
+    return (
+      <View style={styles.card}>
+        <Image source={{ uri: item.image }} style={styles.image} />
+
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>{item.title}</Text>
+
+          <Text style={styles.date}>{item.date}</Text>
+
+          <Text style={styles.price}>{item.price}</Text>
+
+          <View style={styles.tagRow}>
+            {item.tags.map((tag: string) => (
+              <View key={tag} style={styles.tag}>
+                <Text style={styles.tagText}>{tag}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.right}>
+          <Text style={styles.location}>{item.location}</Text>
+
+          <View style={styles.iconRow}>
+            <Ionicons name="share-outline" size={20} />
+            <Pressable onPress={() => toggleFavorite(item.id)}>
+              <Ionicons
+                name={isFav ? "heart" : "heart-outline"}
+                size={22}
+                color={isFav ? "red" : "black"}
+                style={{ marginLeft: 10 }}
+              />
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    );
+  };
+
   return (
-    <SafeAreaView style={CommonStyles.mainContainer}>
-      <View style={[CommonStyles.container, styles.container]}>
-        <Image
-          source={require("../assets/images/splash.png")}
-          style={styles.splash}
-          resizeMode="contain"
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.hello}>Hello Renzo!</Text>
+      <Text style={styles.sub}>Are you ready to dance?</Text>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: "#F2F2F2",
+          paddingHorizontal: width * 0.04,
+          paddingVertical: height * 0.01,
+        }}
+      >
+        <FlatList
+          data={events}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
         />
-        <Text
-          style={{  
-            fontSize: 35,
-            color: "#000",
-            fontWeight: "bold",
-            marginBottom: height * 0.02,
-          }}
-        >
-          Welcome to VLand
-        </Text>
-        <Pressable style={styles.viewMain} onPress={()=>router.replace("/CreateAccount")}>
-          <Text style={styles.text}>Create a New Account</Text>
-          <Image
-            source={require("../assets/images/userIcon.png")}
-            style={styles.nextBtn}
-            resizeMode="contain"
-            tintColor={"#00000075"}
-          />
-        </Pressable>
-        <Pressable style={styles.viewMain}>
-          <Text style={styles.text}>Login to VLand</Text>
-          <Image
-            source={require("../assets/images/nextBtn.png")}
-            style={styles.nextBtn}
-            resizeMode="contain"
-            tintColor={"#00000075"}
-          />
-        </Pressable>
-        <View
-          style={[
-            CommonStyles.rowContainer,
-            { width: width * 0.85, marginVertical: height * 0.1 },
-          ]}
-        >
-          <View style={styles.line} />
-          <Text style={styles.text}>OR USING</Text>
-          <View style={styles.line} />
-        </View>
-        <View
-          style={[
-            CommonStyles.rowContainer,
-            { width: width * 0.85, justifyContent: "center" },
-          ]}
-        >
-          <Image
-            source={require("../assets/images/googleIcon.png")}
-            style={styles.googleIcon}
-            resizeMode="contain"
-            tintColor={"#00000075"}
-          />
-          <Image
-            source={require("../assets/images/appleIcon.png")}
-            style={styles.googleIcon}
-            resizeMode="contain"
-            tintColor={"#00000075"}
-          />
-        </View>
       </View>
     </SafeAreaView>
   );
@@ -81,39 +197,84 @@ const WelcomScreen = (props: Props) => {
 export default WelcomScreen;
 
 const styles = StyleSheet.create({
-  googleIcon: {
-    height: height * 0.05,
-    width: width * 0.11,
-    marginHorizontal: width * 0.05,
-  },
-  line: {
-    width: width * 0.3,
-    height: 2,
-    backgroundColor: "#E5E5E5",
-  },
-  text: { fontSize: 14, color: "#00000075", fontWeight: "800" },
-  viewMain: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: width * 0.9,
-    height: height * 0.06,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#00000075",
-    paddingHorizontal: width * 0.04,
-    marginTop: height * 0.03,
-  },
-  nextBtn: {
-    height: height * 0.02,
-    width: width * 0.05,
-    marginLeft: width * 0.02,
-  },
-  splash: {
-    height: height * 0.25,
-    width: width * 0.52,
-  },
   container: {
-    justifyContent: "center",
-    alignItems: "center",
+    flex: 1,
+    // padding: 20,
+    backgroundColor: "#fff",
+  },
+
+  hello: {
+    fontSize: 28,
+    fontWeight: "700",
+    paddingHorizontal: width * 0.04,
+  },
+
+  sub: {
+    color: "gray",
+    marginBottom: 20,
+    paddingHorizontal: width * 0.04,
+  },
+
+  card: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    padding: 10,
+    borderRadius: 15,
+    marginBottom: 15,
+  },
+
+  image: {
+    height: 70,
+    width: 70,
+    borderRadius: 10,
+    marginRight: 10,
+    borderWidth: 1,
+    borderColor: "red",
+  },
+
+  title: {
+    fontWeight: "600",
+  },
+
+  date: {
+    color: "#2ED47A",
+    fontSize: 12,
+  },
+
+  price: {
+    fontSize: 12,
+    color: "gray",
+  },
+
+  tagRow: {
+    flexDirection: "row",
+    marginTop: 5,
+  },
+
+  tag: {
+    backgroundColor: "#eee",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 20,
+    marginRight: 5,
+  },
+
+  tagText: {
+    fontSize: 10,
+  },
+
+  right: {
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+  },
+
+  location: {
+    fontSize: 11,
+    color: "gray",
+  },
+
+  iconRow: {
+    flexDirection: "row",
+    marginTop: height * 0.01,
   },
 });
